@@ -1,0 +1,5 @@
+test_id,step,expected,actual,verdict
+SEC-02,Setup: member present in organization,Present,Present,OK
+SEC-02,Owner removes member via remove_member(),Completed,Completed,PASS
+SEC-02,Membership after removal,Absent,Absent,PASS
+SEC-02,Environment,n/a,"PostgreSQL 17.6 on aarch64-unknown-linux-gnu, compiled by gcc (GCC) 13.2.0, 64-bit | executed at 2026-12-21 13:40:54.981892+00",INFO

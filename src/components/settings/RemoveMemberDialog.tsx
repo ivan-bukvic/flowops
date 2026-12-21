@@ -22,11 +22,11 @@ interface RemoveMemberDialogProps {
 
 const RemoveMemberDialog = ({ open, onOpenChange, orgId, userId, email, onRemoved }: RemoveMemberDialogProps) => {
   const handleRemove = async () => {
-    const { error } = await supabase
-      .from("organization_members")
-      .delete()
-      .eq("org_id", orgId)
-      .eq("user_id", userId);
+    // Removal goes through a checked RPC; a plain DELETE never took effect (SEC-02).
+    const { error } = await supabase.rpc("remove_member", {
+      p_org_id: orgId,
+      p_user_id: userId,
+    });
 
     if (error) {
       toast.error("Failed to remove member.");

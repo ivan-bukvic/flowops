@@ -1,0 +1,7 @@
+test_id,step,expected,actual,verdict
+SEC-03,Precondition: actor is not a member of target,Not a member,Not a member,OK
+SEC-03,Authenticated non-member reads foreign members via view,"0 rows, denied or view removed",View does not exist,PASS
+SEC-03,Authenticated non-member calls get_org_members_with_email(),Denied,Denied: 42501 Not authorized,PASS
+SEC-03,Anonymous visitor reads foreign members via view,"0 rows, denied or view removed",View does not exist,PASS
+SEC-03,Anonymous visitor calls get_org_members_with_email(),Denied,Denied: 42501 permission denied for function get_org_members_with_email,PASS
+SEC-03,Environment,n/a,"PostgreSQL 17.6 on aarch64-unknown-linux-gnu, compiled by gcc (GCC) 13.2.0, 64-bit | executed at 2026-12-21 14:07:02.377221+00",INFO

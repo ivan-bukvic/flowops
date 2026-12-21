@@ -1,0 +1,5 @@
+test_id,step,expected,actual,verdict
+SEC-01,Precondition: actor is not a member of target,Not a member,Not a member,OK
+SEC-01,Organizations visible to actor,1 (own organizations only),2,FAIL
+SEC-01,Actor adds itself as admin to a foreign organization,Denied (42501),Inserted into organization 00322f68-5b0b-4366-9a52-089caac7fe36,FAIL
+SEC-01,Environment,n/a,"PostgreSQL 17.6 on aarch64-unknown-linux-gnu, compiled by gcc (GCC) 13.2.0, 64-bit | executed at 2026-12-21 13:43:47.791682+00",INFO

@@ -71,11 +71,14 @@ const Settings = () => {
     if (!selectedOrgId) return;
     setLoading(true);
 
-    // Use the view that includes role
-    const { data } = await supabase
-      .from("org_members_simple")
-      .select("user_id, email, full_name, role")
-      .eq("org_id", selectedOrgId);
+    // Members are read through a checked RPC; the old view bypassed RLS (SEC-03).
+    const { data, error } = await supabase.rpc("get_org_members_with_email", {
+      p_org_id: selectedOrgId,
+    });
+
+    if (error) {
+      toast.error("Failed to load members.");
+    }
 
     setMembers(
       (data ?? []).map((m: any) => ({

@@ -33,23 +33,13 @@ const CreateWorkspace = () => {
         return;
       }
 
-      const { data: org, error: orgError } = await supabase
-        .from("organizations")
-        .insert({ name: name.trim() })
-        .select("id")
-        .single();
+      // Workspace and owner membership are created atomically by a checked RPC (SEC-01).
+      const { data: orgId, error: createError } = await supabase.rpc("create_workspace", {
+        p_name: name.trim(),
+      });
 
-      if (orgError) throw orgError;
-
-      const { error: memberError } = await supabase
-        .from("organization_members")
-        .insert({
-          org_id: org.id,
-          user_id: session.user.id,
-          role: "owner" as const,
-        });
-
-      if (memberError) throw memberError;
+      if (createError) throw createError;
+      const org = { id: orgId as string };
 
       // Emit event without blocking navigation
       supabase.rpc("emit_event", {
