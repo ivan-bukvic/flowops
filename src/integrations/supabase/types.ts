@@ -1,4 +1,4 @@
-export type Json =
+﻿export type Json =
   | string
   | number
   | boolean
@@ -22,6 +22,7 @@ export type Database = {
           metadata: Json | null
           org_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           event_type: string
@@ -56,6 +57,7 @@ export type Database = {
           question: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           answer?: string | null
           created_at?: string | null
@@ -88,6 +90,7 @@ export type Database = {
           rule_id: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           event_id?: string | null
@@ -137,6 +140,7 @@ export type Database = {
           org_id: string | null
           trigger_type: string
         }
+        ComputedFields: never
         Insert: {
           action_type: string
           config_json?: Json | null
@@ -177,6 +181,7 @@ export type Database = {
           summary: string | null
           uploaded_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           deleted_at?: string | null
@@ -240,6 +245,7 @@ export type Database = {
           embedding: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           chunk_text?: string | null
           created_at?: string | null
@@ -269,15 +275,16 @@ export type Database = {
           actor_user_id: string | null
           created_at: string
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           org_id: string
           type: Database["public"]["Enums"]["event_type"]
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           org_id: string
           type: Database["public"]["Enums"]["event_type"]
         }
@@ -285,7 +292,7 @@ export type Database = {
           actor_user_id?: string | null
           created_at?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           org_id?: string
           type?: Database["public"]["Enums"]["event_type"]
         }
@@ -307,6 +314,7 @@ export type Database = {
           role: Database["public"]["Enums"]["org_role"]
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -338,6 +346,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           deleted_at?: string | null
@@ -359,6 +368,7 @@ export type Database = {
           full_name: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           email?: string | null
@@ -381,6 +391,7 @@ export type Database = {
           role: Database["public"]["Enums"]["project_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -422,6 +433,7 @@ export type Database = {
           name: string
           org_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -459,26 +471,10 @@ export type Database = {
       }
     }
     Views: {
-      org_members_simple: {
-        Row: {
-          full_name: string | null
-          id: string | null
-          org_id: string | null
-          role: Database["public"]["Enums"]["org_role"] | null
-          user_id: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "organization_members_org_id_fkey"
-            columns: ["org_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
+      [_ in never]: never
     }
     Functions: {
+      create_workspace: { Args: { p_name: string }; Returns: string }
       emit_event: {
         Args: {
           p_metadata?: Json
@@ -499,8 +495,17 @@ export type Database = {
         Returns: {
           email: string
           full_name: string
+          role: Database["public"]["Enums"]["org_role"]
           user_id: string
         }[]
+      }
+      invite_member: {
+        Args: {
+          p_email: string
+          p_org_id: string
+          p_role?: Database["public"]["Enums"]["org_role"]
+        }
+        Returns: string
       }
       match_documents: {
         Args: { match_count?: number; query_embedding: string }
@@ -511,7 +516,14 @@ export type Database = {
           similarity: number
         }[]
       }
-      run_automation_engine: { Args: never; Returns: undefined }
+      remove_member: {
+        Args: { p_org_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      run_automation_engine: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       soft_delete_organization: {
         Args: { p_org_id: string }
         Returns: undefined
@@ -553,12 +565,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -582,11 +594,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -607,11 +619,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -632,11 +644,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -649,11 +661,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }

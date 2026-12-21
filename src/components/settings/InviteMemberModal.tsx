@@ -30,48 +30,25 @@ const InviteMemberModal = ({ open, onOpenChange, orgId, onInvited }: InviteMembe
 
     setLoading(true);
 
-    // Look up user by email in profiles
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("id")
-      .eq("email", email.trim())
-      .maybeSingle();
-
-    if (profileError || !profile) {
-      toast.error("User not found. They must sign up first.");
-      setLoading(false);
-      return;
-    }
-
-    // Check if already a member
-    const { data: existing } = await supabase
-      .from("organization_members")
-      .select("id")
-      .eq("org_id", orgId)
-      .eq("user_id", profile.id)
-      .maybeSingle();
-
-    if (existing) {
-      toast.error("User is already a member of this workspace.");
-      setLoading(false);
-      return;
-    }
-
-    const { error } = await supabase.from("organization_members").insert({
-      org_id: orgId,
-      user_id: profile.id,
-      role,
+    // Membership is added by a checked RPC: caller must be owner/admin (SEC-01).
+    const { data: invitedUserId, error } = await supabase.rpc("invite_member", {
+      p_org_id: orgId,
+      p_email: email.trim(),
+      p_role: role,
     });
 
     if (error) {
-      toast.error("Failed to invite member.");
+      if (error.code === "P0002") toast.error("User not found. They must sign up first.");
+      else if (error.code === "23505") toast.error("User is already a member of this workspace.");
+      else if (error.code === "42501") toast.error("You don't have permission to add this member.");
+      else toast.error("Failed to invite member.");
     } else {
       toast.success("Member invited successfully.");
       // Emit event
       await supabase.rpc("emit_event", {
         p_org_id: orgId,
         p_type: "MEMBER_ADDED",
-        p_metadata: { user_id: profile.id, role },
+        p_metadata: { user_id: invitedUserId, role },
       });
       onInvited();
       onOpenChange(false);
