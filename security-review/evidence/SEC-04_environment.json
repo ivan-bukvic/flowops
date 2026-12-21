@@ -1,0 +1,9 @@
+{
+  "server": "PostgreSQL 17.6 on aarch64-unknown-linux-gnu, compiled by gcc (GCC) 13.2.0, 64-bit",
+  "node": "v24.14.0",
+  "pg_driver": "8.23.1",
+  "commit": "3ee187f",
+  "executed_at": "2026-12-21T14:21:33.039Z",
+  "runs_per_variant": 5,
+  "injected_delay_seconds_v1_v2": 1
+}
